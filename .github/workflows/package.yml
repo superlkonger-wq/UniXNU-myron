@@ -89,6 +89,7 @@ jobs:
           cp -R device/uefi-overlay/Platforms/Xiaomi/myronPkg uefi-myron/Platforms/Xiaomi/myronPkg
           cp device/uefi-overlay/Resources/Configs/myron.toml uefi-myron/Resources/Configs/myron.toml
           cp device/uefi-overlay/Resources/DTBs/myron.dtb uefi-myron/Resources/DTBs/myron.dtb
+          cp device/uefi-overlay/BootShim/BootShim.S uefi-myron/BootShim/BootShim.S
 
       - name: select Xcode
         run: |

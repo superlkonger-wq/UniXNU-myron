@@ -23,7 +23,6 @@ include = [
   "DarwinBoot",
   "GopFramebuffer",
   "AppleKeyStoreState",
-  "RamBlock",
   "VerifiedRoot",
 ]
 
@@ -42,10 +41,12 @@ archives = [
   "component:SoftwareAES",
   "build-software-aes-bindings.py",
   "build-libpthread-kernel.py",
-  "component:RamBlock",
   "component:AppleKeyStoreState",
   "build-fileset-release-reference.py --tree . --lto",
 ]
+
+[kernel.prelink]
+regression_policy = "device:policies/prelink-regression-phase1.json"
 
 [device_tree]
 source = "device:dts/myron.dts"
@@ -67,9 +68,6 @@ packages = [
   "{uefi}/Common/Mu_OEM_Sample",
   "{uefi}/Silicon/Qualcomm",
   "{uefi}/Silicon/Silicium",
-  "{uefi}/Silicium-ACPI",
-  "{uefi}/Silicium-ACPI/Platforms/Xiaomi",
-  "{uefi}/Silicium-ACPI/Silicon/Qualcomm",
 ]
 
 [firmware.defines]
@@ -110,6 +108,7 @@ kernel_args = [
   "-v",
   "serial=3",
   "debug=0x14e",
+  "vc-text=1",
   "kt_fixed_zones=120",
   "boot-progress=2",
   "boot-progress-scale=2",
@@ -127,13 +126,15 @@ owned_memory_size = "0x200000000"
 owned_memory_excluded_ranges = 64
 loader_inputs = true
 owned_memory_outside_ranges = 64
-packed_data_ramdisk = true
+packed_data_ramdisk = false
 
 [payload.runtime]
+# Phase 1 first-boot bring-up: verify UEFI -> DarwinBoot -> XNU 12377 (arm64e) kernel & GOP console
+# on real Redmi K90 Pro Max hardware before enabling UFS SourceStorage + Data seed in Phase 2.
+enabled = false
 tool = "scripts/build-boot-runtime.py"
 target = "ios27"
 build = "24A446"
-# Phase 1 bring-up: disable SM8550 NativeMetal/Adreno740 userland bundle (Adreno 840 Metal is staged later).
 gpu_addon = false
 apple_auth_compat = false
 data_gib = 16
