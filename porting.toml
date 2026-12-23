@@ -1,0 +1,49 @@
+schema_version = 1
+
+[device]
+name = "myron"
+soc = "SM8850"
+os_profile = "ipados-27.0.1-24A446"
+summary = "Redmi K90 Pro Max (myron, SM8850 Canoe) schema v2 bring-up on UniXNU iOS/iPadOS 27 (24A446, arm64e)."
+
+[[area]]
+id = "configuration"
+status = "implemented"
+components = ["SoftwareAES", "AppleKeyStoreState"]
+paths = ["board.toml", "feeds.toml", "configs/**", ".github/**", "dts/myron.dts"]
+inputs = ["SM8850 Canoe SoC feed (KMUIPRO/UniXNU-sm8850-common), ipados-27.0.1-24A446 arm64e profile, myron reserved-memory map."]
+configuration = ["schema_version = 2; default 16 KiB CPU (myron_ipados27_defconfig) + optional 4 KiB CPU (myron_ipados27_4k_defconfig)."]
+procedure = ["Validate locally with UniXNU/unixnu status --json -D ../UniXNU-myron and verify real phone RAM/PAC via collect-myron-info.sh."]
+findings = ["Upstream arm64e series already carries arm64-aff2-mpidr-and-16cpus.patch; device patch series applies only platform-power.patch to avoid start.s conflict."]
+completion = ["Local status/dry-run passes and real phone hardware audit confirms RAM/PAC/DTB."]
+limits = ["Default memory@8c0000000 assumes 16 GB RAM until live phone audit confirms 12 GB vs 16 GB."]
+next_action = ["Run collect-myron-info.sh on the target Redmi K90 Pro Max and adjust memory window if 12 GB."]
+evidence = []
+
+[[area]]
+id = "firmware"
+status = "in_progress"
+components = ["DarwinBoot", "GopFramebuffer"]
+paths = ["uefi-overlay/**"]
+inputs = ["Mu-Silicium overlaid with myronPkg (UniXNU.inf, UniXNUDxe.inf, UniXNURamDiskDxe.inf, DarwinBoot.inf, SimpleFbDxe)."]
+configuration = ["FD base 0xA7100000, size 0x300000; Android boot header_version = 0, gzip + appended canoe.dtb."]
+procedure = ["Build SILICIUM_UEFI.fd and boot.img via GitHub Actions macos-26 workflow, then test via fastboot boot."]
+findings = ["Upstream Typeun/myron-uefi lacked UniXNU/DarwinBoot/UniXNURamDiskDxe integration and used custom aston DisplayDxe; uefi-overlay fixes both."]
+completion = ["UEFI boots via fastboot boot, enters UniXNU boot manager, and hands off to DarwinBoot."]
+limits = ["Not yet tested on real hardware after adding UniXNU modules."]
+next_action = ["Trigger GitHub Actions package workflow and test fastboot boot on device."]
+evidence = []
+
+[[area]]
+id = "cpu"
+status = "planned"
+components = ["ArmDTPlatform", "ArmCpu"]
+paths = ["dts/myron.dts", "patches/xnu-12377/**"]
+inputs = ["8 Oryon V3 cores (0..0x500 + 0x10000/0x10100), GICv3 0x17000000/0x17080000 stride 0x40000, 19.2 MHz timer, PSCI smc."]
+configuration = ["Uses upstream arm64-aff2-mpidr-and-16cpus.patch and armcpu-spi-ipi=1."]
+procedure = ["Confirm PAC (paca/pacg) on real phone and verify XNU 12377 early boot progress."]
+findings = []
+completion = ["Boot CPU reaches XNU boot-progress checkpoints and secondary CPUs come online without IPI storms."]
+limits = ["SM8850 software-SPI IPI clear-pending handling on xnu-12377 still needs live hardware verification."]
+next_action = ["Capture first boot-progress screen or panic log on real hardware."]
+evidence = []

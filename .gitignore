@@ -1,0 +1,10 @@
+local.toml
+.cache/
+out/
+*.img
+*.fd
+*.dbr
+.DS_Store
+._*
+__pycache__/
+*.pyc

@@ -1,0 +1,4 @@
+# Device/SoC patch series for Redmi K90 Pro Max (myron, SM8850) on xnu-12377.
+# Applied after arch:patches/xnu/series (which already includes arm64-aff2-mpidr-and-16cpus.patch)
+# and before os:patches/xnu/series (whose zzz-boot-progress.patch expects this hook context).
+platform-power.patch

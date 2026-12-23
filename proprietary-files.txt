@@ -1,0 +1,2 @@
+# Proprietary vendor files required in later phases (UFS/GPU/Wi-Fi/BT/Camera/Video).
+# Phase 1 RAM-only first-boot uses stock canoe.dtb + SimpleFbDxe GOP and runs with --skip-extract.

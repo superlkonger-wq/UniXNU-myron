@@ -1,0 +1,5 @@
+[[source]]
+name = "sm8850"
+kind = "soc"
+git = "https://github.com/KMUIPRO/UniXNU-sm8850-common"
+commit = "6eb6d2e5fa6d14778b44339929d28471a51eef1b"

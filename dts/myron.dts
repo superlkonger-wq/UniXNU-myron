@@ -1,0 +1,279 @@
+/dts-v1/;
+/include/ "sm8850.dtsi"
+
+/*
+ * Redmi K90 Pro Max / Poco F8 Ultra (myron, SM8850 Canoe)
+ * Hardware values derived from myron stock Canoe v2 DTB & live boot log (16 GB baseline).
+ * If your unit has 12 GB RAM, change memory@8c0000000 size from <0x03 0x00000000> to <0x02 0x40000000>
+ * and set [payload] dram_size = "0x240000000" in board.toml.
+ */
+
+/ {
+	model = "Xiaomi Redmi K90 Pro Max (myron)";
+	compatible = "xiaomi,myron", "qcom,canoe-mtp", "qcom,canoe", "qcom,sm8850";
+
+	chosen {
+		stdout-path = "/soc@0/serial@a9c000:115200n8";
+	};
+
+	/*
+	 * Primary contiguous clean high-DRAM window for UniXNU ADT handoff:
+	 *   16 GB unit: 0x08_c0000000 + 0x03_00000000 (12 GiB -> top 0x0b_c0000000, below dump_mem_region@bfa1ff000)
+	 *   12 GB unit: 0x08_c0000000 + 0x02_40000000 ( 9 GiB -> top 0x0b_00000000)
+	 */
+	memory@8c0000000 {
+		device_type = "memory";
+		reg = <0x08 0xc0000000 0x03 0x00000000>;
+	};
+
+	reserved-memory {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		gunyah_hyp_region@80000000 {
+			reg = <0x00 0x80000000 0x00 0x00e00000>;
+			no-map;
+		};
+
+		reserved_region@80e00000 {
+			reg = <0x00 0x80e00000 0x00 0x00400000>;
+			no-map;
+		};
+
+		cpucp_pdp_region@81200000 {
+			reg = <0x00 0x81200000 0x00 0x00200000>;
+			no-map;
+		};
+
+		xbl_dtlog_region@81a00000 {
+			reg = <0x00 0x81a00000 0x00 0x00060000>;
+			no-map;
+		};
+
+		aop_image_region@81c00000 {
+			reg = <0x00 0x81c00000 0x00 0x00060000>;
+			no-map;
+		};
+
+		aop_cmd_db_region@81c60000 {
+			reg = <0x00 0x81c60000 0x00 0x00020000>;
+			no-map;
+		};
+
+		aop_tme_uefi_merged_region@81c80000 {
+			reg = <0x00 0x81c80000 0x00 0x00074000>;
+			no-map;
+		};
+
+		smem_region@81d00000 {
+			reg = <0x00 0x81d00000 0x00 0x00200000>;
+			no-map;
+		};
+
+		pdp_ns_shared_region@81f00000 {
+			reg = <0x00 0x81f00000 0x00 0x00100000>;
+			no-map;
+		};
+
+		cpucp_scandump_region@82000000 {
+			reg = <0x00 0x82000000 0x00 0x00380000>;
+			no-map;
+		};
+
+		adsp_mhi_region@82380000 {
+			reg = <0x00 0x82380000 0x00 0x00020000>;
+			no-map;
+		};
+
+		soccp_sdi_region@823a0000 {
+			reg = <0x00 0x823a0000 0x00 0x00040000>;
+			no-map;
+		};
+
+		pmic_minii_dump_region@823e0000 {
+			reg = <0x00 0x823e0000 0x00 0x00080000>;
+			no-map;
+		};
+
+		qup_fw_region@82460000 {
+			reg = <0x00 0x82460000 0x00 0x00018000>;
+			no-map;
+		};
+
+		pvm_fw_region@824a0000 {
+			reg = <0x00 0x824a0000 0x00 0x00100000>;
+			no-map;
+		};
+
+		tz_stat_region@82700000 {
+			reg = <0x00 0x82700000 0x00 0x00100000>;
+			no-map;
+		};
+
+		dsm_partition_1_region@84a00000 {
+			reg = <0x00 0x84a00000 0x00 0x05500000>;
+			no-map;
+		};
+
+		dsm_partition_2_region@89f00000 {
+			reg = <0x00 0x89f00000 0x00 0x00a80000>;
+			no-map;
+		};
+
+		mpss_region@8aa00000 {
+			reg = <0x00 0x8aa00000 0x00 0x0eb00000>;
+			no-map;
+		};
+
+		q6_mpss_dtb_region@99500000 {
+			reg = <0x00 0x99500000 0x00 0x00080000>;
+			no-map;
+		};
+
+		ipa_fw_region@99580000 {
+			reg = <0x00 0x99580000 0x00 0x00010000>;
+			no-map;
+		};
+
+		ipa_gsi_region@99590000 {
+			reg = <0x00 0x99590000 0x00 0x0000a000>;
+			no-map;
+		};
+
+		gpu_microcode_region@9959a000 {
+			reg = <0x00 0x9959a000 0x00 0x00002000>;
+			no-map;
+		};
+
+		camera_region@99600000 {
+			reg = <0x00 0x99600000 0x00 0x00800000>;
+			no-map;
+		};
+
+		camera_2_region@99e00000 {
+			reg = <0x00 0x99e00000 0x00 0x00800000>;
+			no-map;
+		};
+
+		video_region@9a600000 {
+			reg = <0x00 0x9a600000 0x00 0x00800000>;
+			no-map;
+		};
+
+		cvp_region@9ae00000 {
+			reg = <0x00 0x9ae00000 0x00 0x00700000>;
+			no-map;
+		};
+
+		cdsp_region@9b500000 {
+			reg = <0x00 0x9b500000 0x00 0x01900000>;
+			no-map;
+		};
+
+		q6_cdsp_dtb_region@9ce00000 {
+			reg = <0x00 0x9ce00000 0x00 0x00080000>;
+			no-map;
+		};
+
+		spu_secure_shared_memory_region@9fc80000 {
+			reg = <0x00 0x9fc80000 0x00 0x00080000>;
+			no-map;
+		};
+
+		spss_region@9fd00000 {
+			reg = <0x00 0x9fd00000 0x00 0x002e0000>;
+			no-map;
+		};
+
+		dcp_dtb_region@a0050000 {
+			reg = <0x00 0xa0050000 0x00 0x00080000>;
+			no-map;
+		};
+
+		dcp_region@a00d0000 {
+			reg = <0x00 0xa00d0000 0x00 0x00300000>;
+			no-map;
+		};
+
+		soccp_region@a03d0000 {
+			reg = <0x00 0xa03d0000 0x00 0x00500000>;
+			no-map;
+		};
+
+		soccp_dtb_region@a08d0000 {
+			reg = <0x00 0xa08d0000 0x00 0x00040000>;
+			no-map;
+		};
+
+		q6_adsp_dtb_region@a1380000 {
+			reg = <0x00 0xa1380000 0x00 0x00080000>;
+			no-map;
+		};
+
+		adspslpi_region@a1400000 {
+			reg = <0x00 0xa1400000 0x00 0x05580000>;
+			no-map;
+		};
+
+		hypervisor_extended_heap_region@c3dd0000 {
+			reg = <0x00 0xc3dd0000 0x00 0x00a30000>;
+			no-map;
+		};
+
+		xbl_ramdump_region@d7800000 {
+			reg = <0x00 0xd7800000 0x00 0x00200000>;
+			no-map;
+		};
+
+		global_sync_region@d7a00000 {
+			reg = <0x00 0xd7a00000 0x00 0x00200000>;
+			no-map;
+		};
+
+		tz_merged_region@d8000000 {
+			reg = <0x00 0xd8000000 0x00 0x00800000>;
+			no-map;
+		};
+
+		trust_ui_vm_region@f3800000 {
+			reg = <0x00 0xf3800000 0x00 0x05000000>;
+			no-map;
+		};
+
+		oem_vm_region@f8800000 {
+			reg = <0x00 0xf8800000 0x00 0x03800000>;
+			no-map;
+		};
+
+		shm@fc200000 {
+			reg = <0x00 0xfc200000 0x00 0x00400000>;
+			no-map;
+		};
+
+		splash_region@fc800000 {
+			reg = <0x00 0xfc800000 0x00 0x02b00000>;
+			no-map;
+		};
+
+		dump_display_region@ff3ff800 {
+			reg = <0x00 0xff3ff800 0x00 0x00000800>;
+			no-map;
+		};
+
+		ramoops_region@ff400000 {
+			reg = <0x00 0xff400000 0x00 0x00400000>;
+			no-map;
+		};
+
+		llcc_lpi_region@ff800000 {
+			reg = <0x00 0xff800000 0x00 0x00800000>;
+			no-map;
+		};
+
+		lcp_dare_region@880000000 {
+			reg = <0x08 0x80000000 0x00 0x06000000>;
+			no-map;
+		};
+	};
+};

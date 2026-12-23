@@ -1,0 +1,3 @@
+# Copy to local.toml (gitignored) to override feed paths locally.
+# [feeds.sm8850]
+# local = "../UniXNU-sm8850-common"

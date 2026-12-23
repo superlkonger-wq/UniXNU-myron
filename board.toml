@@ -1,0 +1,146 @@
+schema_version = 2
+
+[board]
+name = "myron"
+soc = "SM8850"
+soc_source = "sm8850"
+os_profile = "ipados-27.0.1-24A446"
+description = "Redmi K90 Pro Max (myron, SM8850 Canoe) - iOS/iPadOS 27 (arm64e) bring-up"
+kit = "myron"
+
+[arch]
+# Default 16 KiB CPU + 4 KiB GPU SMMU hybrid page tables (4 KiB CPU optional via myron_ipados27_4k_defconfig).
+page_size = 16384
+
+[components]
+# Stage 1 bring-up component stack (no SM8550-only Adreno740/Sm8550Platform dependencies).
+# Adreno 840 GPU, UFS persistent root, touch (FT3683), Wi-Fi, BT and audio are staged after first boot.
+include = [
+  "ArmDTPlatform",
+  "ArmCpu",
+  "SoftwareAES",
+  "XnuPrelink",
+  "DarwinBoot",
+  "GopFramebuffer",
+  "AppleKeyStoreState",
+  "RamBlock",
+  "VerifiedRoot",
+]
+
+[kernel]
+defconfig = "myron_ipados27_defconfig"
+config_fragments = ["arch:configs/common.config", "soc:configs/sm8850.config", "os:configs/ipados.config"]
+# Order: arch (arm64e, includes arm64-aff2-mpidr-and-16cpus.patch) -> device (platform-power hook) -> os (24A446).
+# Intentionally avoids KMUIPRO/UniXNU-sm8850-common's redundant native-smp-secondary.patch which conflicts with
+# upstream arm64-aff2-mpidr-and-16cpus.patch in osfmk/arm64/start.s.
+patch_series = ["arch:patches/xnu/series", "device:patches/xnu-12377/series", "os:patches/xnu/series"]
+archives = [
+  "build-corecrypto-14.py",
+  "build-corecrypto-14.py --namespace",
+  "component:ArmDTPlatform",
+  "component:ArmCpu",
+  "component:SoftwareAES",
+  "build-software-aes-bindings.py",
+  "build-libpthread-kernel.py",
+  "component:RamBlock",
+  "component:AppleKeyStoreState",
+  "build-fileset-release-reference.py --tree . --lto",
+]
+
+[device_tree]
+source = "device:dts/myron.dts"
+include_dirs = ["soc:dts"]
+
+[firmware]
+config = "myron"
+dsc = "Platforms/Xiaomi/myronPkg/myron.dsc"
+fd = "Build/myronPkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"
+submodules = ["Common/Mu", "Common/Mu_OEM_Sample", "Silicon/Silicium/OpensslPkg/Library/OpensslLib/openssl"]
+patches = []
+packages = [
+  "{uefi}",
+  "{uefi}/Platforms/Xiaomi",
+  "{tree}/package",
+  "{tree}/drivers/DarwinBoot",
+  "{edk2}",
+  "{uefi}/Common/Mu",
+  "{uefi}/Common/Mu_OEM_Sample",
+  "{uefi}/Silicon/Qualcomm",
+  "{uefi}/Silicon/Silicium",
+  "{uefi}/Silicium-ACPI",
+  "{uefi}/Silicium-ACPI/Platforms/Xiaomi",
+  "{uefi}/Silicium-ACPI/Silicon/Qualcomm",
+]
+
+[firmware.defines]
+ENABLE_SECUREBOOT = "0"
+DEVICE_MODEL = "0"
+MEMORY_PROTECTION = "TRUE"
+SHIP_MODE = "FALSE"
+BUILDID_STRING = "myron-ios27"
+
+[bootimg]
+# Default fallback resolved relative to assembled tree; CI & local runs override with UNIXNU_DTB=inputs/canoe.dtb
+# (verified stock Canoe v2 base DTB extracted from Redmi K90 Pro Max vendor_boot).
+dtb = "../device-tree/hardware.dtb"
+
+[bootimg.image]
+# K90 Pro Max ABL uses init_boot's generic ramdisk on header v4; header v0 loads our payload ramdisk directly.
+header_version = 0
+kernel_compression = "gzip"
+append_dtb = true
+
+[adt.product.string]
+"artwork-display-gamut" = "sRGB"
+"product-soc-name" = "Qualcomm Snapdragon 8 Elite Gen 5"
+
+[adt.defaults.u32]
+sleep-disabled = 1
+
+[payload]
+volume = "MYRONESP"
+size_mib = 192
+timeout = 1
+loader = "firmware"
+title = "UniXNU iOS 27 (myron)"
+# 16 GB unit baseline: 0x8c0000000 + 12 GiB (update to 0x240000000 if hardware audit reports 12 GB RAM).
+dram_size = "0x300000000"
+panic_screen = false
+kernel_args = [
+  "-v",
+  "serial=3",
+  "debug=0x14e",
+  "kt_fixed_zones=120",
+  "boot-progress=2",
+  "boot-progress-scale=2",
+  "use_contiguous_hint=0",
+  "-no_slto_panic",
+  "armcpu-spi-ipi=1",
+  "aks=1",
+]
+
+[payload.adt]
+# iPadOS 27 (iPad17,3 / 24A446) profile chip ID; unique_chip_id is provided via CI/local flag (default 00000001).
+chip_id = "8142"
+unique_chip_id = "required"
+owned_memory_size = "0x200000000"
+owned_memory_excluded_ranges = 64
+loader_inputs = true
+owned_memory_outside_ranges = 64
+packed_data_ramdisk = true
+
+[payload.runtime]
+tool = "scripts/build-boot-runtime.py"
+target = "ios27"
+build = "24A446"
+# Phase 1 bring-up: disable SM8550 NativeMetal/Adreno740 userland bundle (Adreno 840 Metal is staged later).
+gpu_addon = false
+apple_auth_compat = false
+data_gib = 16
+trust_components = ["StaticTrustCache", "Cryptex1,SystemTrustCache", "Cryptex1,AppTrustCache"]
+
+[package]
+unixnu = "../UniXNU"
+
+[package.defconfig]
+"ipados-27.0.1-24A446" = "myron_ipados27_defconfig"
