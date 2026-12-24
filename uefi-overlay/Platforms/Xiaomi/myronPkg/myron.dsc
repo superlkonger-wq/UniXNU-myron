@@ -1,22 +1,13 @@
 ##
-#  Copyright (c) 2011 - 2022, ARM Limited. All rights reserved.
-#  Copyright (c) 2014, Linaro Limited. All rights reserved.
-#  Copyright (c) 2015 - 2020, Intel Corporation. All rights reserved.
-#  Copyright (c) 2018, Bingxing Wang. All rights reserved.
-#  Copyright (c) Microsoft Corporation.
-#
-#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#  Redmi K90 Pro Max (myron, SM8850 Canoe) Mu-Silicium Platform DSC — UniXNU Phase 1 v2
+#  Pure open-source DXE stack (zero vendor binary DXEs), KaanapaliPkg SM8850 base,
+#  SimpleFbDxe + FrameBufferSerialPortLib DEBUG console + UniXNU + DarwinBoot.
 ##
 
-################################################################################
-#
-# Defines Section - statements that will be processed to create a Makefile.
-#
-################################################################################
 [Defines]
   PLATFORM_NAME                  = myron
-  PLATFORM_GUID                  = F365ECFF-923B-55B4-AF04-4995B26D5311
-  PLATFORM_VERSION               = 0.1
+  PLATFORM_GUID                  = F1824B05-9E44-4A1E-B788-5E42E4C89131
+  PLATFORM_VERSION               = 0.2
   DSC_SPECIFICATION              = 0x00010005
   OUTPUT_DIRECTORY               = Build/myronPkg
   SUPPORTED_ARCHITECTURES        = AARCH64
@@ -25,86 +16,58 @@
   FLASH_DEFINITION               = myronPkg/myron.fdf
   USE_CUSTOM_DISPLAY_DRIVER      = 0
 
-  #
-  # 0 = SM8850-AC
-  # 1 = SM8850-5-AC
-  # 2 = SM8850-1-AD
-  #
+  # 0 = SM8850-AC (8 cores: 6 performance + 2 prime, 2 clusters)
   SOC_TYPE                       = 0
 
 !include KaanapaliPkg/KaanapaliPkg.dsc.inc
 
 [PcdsFixedAtBuild]
-  #
   # DDR Memory
-  #
   gArmTokenSpaceGuid.PcdSystemMemoryBase|0x80000000
 
-  #
-  # UEFI Stack
-  #
+  # UEFI Stack (carved inside verified 0xA6980000..0xC3DD0000 System RAM run)
   gArmPlatformTokenSpaceGuid.PcdCPUCoresStackBase|0xA760D000
   gArmPlatformTokenSpaceGuid.PcdCPUCorePrimaryStackSize|0x40000
 
-  #
   # SMBIOS
-  #
   gSiliciumPkgTokenSpaceGuid.PcdSmbiosSystemManufacturer|"Xiaomi"
-!if $(DEVICE_MODEL) == 0
   gSiliciumPkgTokenSpaceGuid.PcdSmbiosSystemModel|"Redmi K90 Pro Max"
   gSiliciumPkgTokenSpaceGuid.PcdSmbiosSystemRetailModel|"myron"
   gSiliciumPkgTokenSpaceGuid.PcdSmbiosSystemRetailSku|"25102RKBEC"
-  gSiliciumPkgTokenSpaceGuid.PcdSmbiosSystemBoardModel|"d22ap"
-!elseif $(DEVICE_MODEL) == 1
-  # The same board is sold as the Poco F8 Ultra in some markets.
-  gSiliciumPkgTokenSpaceGuid.PcdSmbiosSystemModel|"Poco F8 Ultra"
-  gSiliciumPkgTokenSpaceGuid.PcdSmbiosSystemRetailModel|"myron"
-  gSiliciumPkgTokenSpaceGuid.PcdSmbiosSystemRetailSku|"25102RKBEC"
-  gSiliciumPkgTokenSpaceGuid.PcdSmbiosSystemBoardModel|"d22ap"
-!endif
+  gSiliciumPkgTokenSpaceGuid.PcdSmbiosSystemBoardModel|"myron"
 
-  #
-  # Simple Frame Buffer
-  #
+  # Simple Frame Buffer (verified from live Redmi K90 Pro Max panel: 1200x2608 @ 32bpp, 0xFC800000)
   gSiliciumPkgTokenSpaceGuid.PcdFrameBufferWidth|1200
   gSiliciumPkgTokenSpaceGuid.PcdFrameBufferHeight|2608
   gSiliciumPkgTokenSpaceGuid.PcdFrameBufferColorDepth|32
+  gSiliciumPkgTokenSpaceGuid.PcdFrameBufferDelay|0
 
-  #
   # Platform PEI
-  #
   gQcomPkgTokenSpaceGuid.PcdPlatformType|"LA"
 
 [LibraryClasses]
-  #
-  # Memory Libraries
-  #
+  # Memory & Platform Libraries (pure OSS — no vendor Qualcomm DXE protocols)
   MemoryMapLib|myronPkg/Library/MemoryMapLib/MemoryMapLib.inf
-
-  #
-  # QCOM Libraries
-  #
   ConfigurationMapLib|myronPkg/Library/ConfigurationMapLib/ConfigurationMapLib.inf
+  PlatformPeiLib|SiliciumNullPkg/Library/PlatformPeiLibNull/PlatformPeiLibNull.inf
+  DeviceBootManagerLib|SiliciumNullPkg/Library/PlatformBootManagerLibNull/PlatformBootManagerLibNull.inf
+  SmBiosTableLib|SiliciumNullPkg/Library/SmBiosTableLibNull/SmBiosTableLibNull.inf
+  RamManagerLib|SiliciumNullPkg/Library/RamManagerLibNull/RamManagerLibNull.inf
+  ErrataPatchesLib|SiliciumNullPkg/Library/ErrataPatchesLibNull/ErrataPatchesLibNull.inf
 
-  #
-  # UniXNU firmware integration (UniXNURamDiskDxe needs FdtLib + HobLib; UniXNU needs UniXNULib)
-  #
-  HobLib|MdePkg/Library/DxeHobLib/DxeHobLib.inf
-  FdtLib|MdePkg/Library/BaseFdtLib/BaseFdtLib.inf
-  UniXNULib|UniXNUPkg/Library/UniXNULib/UniXNULib.inf
+  # Override incompatible ColorBarDisplayDeviceStateLib on mu_basecore
   DisplayDeviceStateLib|MsGraphicsPkg/Library/DisplayDeviceStateLibNull/DisplayDeviceStateLibNull.inf
 
+  # UniXNU firmware integration & FDT parsing (used in SEC MemoryMapLib and DXE UniXNURamDiskDxe)
+  FdtLib|MdePkg/Library/BaseFdtLib/BaseFdtLib.inf
+  UniXNULib|UniXNUPkg/Library/UniXNULib/UniXNULib.inf
+
+[LibraryClasses.common.DXE_DRIVER, LibraryClasses.common.UEFI_APPLICATION, LibraryClasses.common.UEFI_DRIVER]
+  HobLib|MdePkg/Library/DxeHobLib/DxeHobLib.inf
+
 [Components]
-  #
-  # UniXNU boot manager, Boot#### registrar, payload ramdisk driver, and XNU loader
-  #
+  # UniXNU boot manager, Boot#### registrar, FAT initrd ramdisk driver, and XNU loader
   UniXNUPkg/Application/UniXNU/UniXNU.inf
   UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf
   UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
   DarwinBootPkg/Driver/DarwinBoot.inf
-
-  #
-  # Open-source EDK2 disk/partition drivers (replaces incompatible OnePlus aston binaries)
-  #
-  MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
-  MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf

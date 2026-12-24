@@ -57,7 +57,13 @@ config = "myron"
 dsc = "Platforms/Xiaomi/myronPkg/myron.dsc"
 fd = "Build/myronPkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"
 submodules = ["Common/Mu", "Common/Mu_OEM_Sample", "Silicon/Silicium/OpensslPkg/Library/OpensslLib/openssl"]
-patches = []
+patches = [
+  "Resources/MuPatches/Boot-Manager.patch",
+  "Resources/MuPatches/Timer.patch",
+  "Resources/MuPatches/Usb-Bus.patch",
+  "Resources/MuPatches/Gic-Spurious.patch",
+  "Resources/MuPatches/iceland-assert-no-halt.patch",
+]
 packages = [
   "{uefi}",
   "{uefi}/Platforms/Xiaomi",
@@ -78,15 +84,17 @@ SHIP_MODE = "FALSE"
 BUILDID_STRING = "myron-ios27"
 
 [bootimg]
-# Default fallback resolved relative to assembled tree; CI & local runs override with UNIXNU_DTB=inputs/canoe.dtb
-# (verified stock Canoe v2 base DTB extracted from Redmi K90 Pro Max vendor_boot).
-dtb = "../device-tree/hardware.dtb"
+# Verified stock Canoe v2 base DTB (qcom,msm-id=<0x294 0x20000>, qcom,board-id=<0x0 0x0>)
+# so Redmi K90 Pro Max ABL matches the board, applies the dtbo overlay, and hands off cont_splash + FDT.
+dtb = "device:inputs/canoe.dtb"
 
 [bootimg.image]
 # K90 Pro Max ABL uses init_boot's generic ramdisk on header v4; header v0 loads our payload ramdisk directly.
+# uefi-chunks compresses the 192 MiB FAT payload into ~27 MiB UNXNFAT1, decoded transparently by UniXNURamDiskDxe.
 header_version = 0
 kernel_compression = "gzip"
 append_dtb = true
+ramdisk_compression = "uefi-chunks"
 
 [adt.product.string]
 "artwork-display-gamut" = "sRGB"

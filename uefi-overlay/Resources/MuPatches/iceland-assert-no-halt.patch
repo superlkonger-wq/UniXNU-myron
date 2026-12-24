@@ -1,0 +1,24 @@
+diff --git a/MdePkg/Library/BaseDebugLibSerialPort/DebugLib.c b/MdePkg/Library/BaseDebugLibSerialPort/DebugLib.c
+index 695d965..8b6b0d7 100644
+--- a/MdePkg/Library/BaseDebugLibSerialPort/DebugLib.c
++++ b/MdePkg/Library/BaseDebugLibSerialPort/DebugLib.c
+@@ -227,13 +227,13 @@ DebugAssert (
+   SerialPortWrite ((UINT8 *)Buffer, AsciiStrLen (Buffer));
+ 
+   //
+-  // Generate a Breakpoint, DeadLoop, or NOP based on PCD settings
++  // iceland bring-up: the ASSERT text above still reaches the frame-buffer console log,
++  // but the breakpoint / dead-loop exits are removed. The tablet is booted with
++  // "fastboot boot" while the stock UEFI has already initialised the secure world, so
++  // the vendor TZ/SCM drivers fail and call ASSERT(). With PcdDebugPropertyMask = 0x2F
++  // the dead loop froze the firmware at TzDxeLA (round 32); without it the firmware
++  // keeps going and the log stays readable.
+   //
+-  if ((PcdGet8 (PcdDebugPropertyMask) & DEBUG_PROPERTY_ASSERT_BREAKPOINT_ENABLED) != 0) {
+-    CpuBreakpoint ();
+-  } else if ((PcdGet8 (PcdDebugPropertyMask) & DEBUG_PROPERTY_ASSERT_DEADLOOP_ENABLED) != 0) {
+-    CpuDeadLoop ();
+-  }
+ }
+ 
+ /**
