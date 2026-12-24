@@ -119,6 +119,7 @@ kernel_args = [
   "debug=0x14e",
   "vc-text=1",
   "kt_fixed_zones=120",
+  "vm_compression_limit=262144",
   "boot-progress=2",
   "boot-progress-scale=2",
   "use_contiguous_hint=0",
