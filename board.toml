@@ -9,8 +9,9 @@ description = "Redmi K90 Pro Max (myron, SM8850 Canoe) - iOS/iPadOS 27 (arm64e) 
 kit = "myron"
 
 [arch]
-# Default 16 KiB CPU + 4 KiB GPU SMMU hybrid page tables (4 KiB CPU optional via myron_ipados27_4k_defconfig).
-page_size = 16384
+# SM8850 (Oryon v3) EL1 hardware verified via ID_AA64MMFR0_EL1=0x2100122100001024:
+# TGran4=0 (supported), TGran16=0 (NOT supported). Use native 4 KiB CPU page tables.
+page_size = 4096
 
 [components]
 # Stage 1 bring-up component stack (no SM8550-only Adreno740/Sm8550Platform dependencies).
@@ -27,7 +28,7 @@ include = [
 ]
 
 [kernel]
-defconfig = "myron_ipados27_defconfig"
+defconfig = "myron_ipados27_4k_defconfig"
 config_fragments = ["arch:configs/common.config", "soc:configs/sm8850.config", "os:configs/ipados.config"]
 # Order: arch (arm64e, includes arm64-aff2-mpidr-and-16cpus.patch) -> device (platform-power hook) -> os (24A446).
 # Intentionally avoids KMUIPRO/UniXNU-sm8850-common's redundant native-smp-secondary.patch which conflicts with
@@ -152,4 +153,4 @@ trust_components = ["StaticTrustCache", "Cryptex1,SystemTrustCache", "Cryptex1,A
 unixnu = "../UniXNU"
 
 [package.defconfig]
-"ipados-27.0.1-24A446" = "myron_ipados27_defconfig"
+"ipados-27.0.1-24A446" = "myron_ipados27_4k_defconfig"
