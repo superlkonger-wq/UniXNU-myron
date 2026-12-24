@@ -111,7 +111,7 @@ loader = "firmware"
 title = "UniXNU iOS 27 (myron)"
 # 16 GB unit baseline: 0x8c0000000 + 12 GiB (update to 0x240000000 if hardware audit reports 12 GB RAM).
 dram_size = "0x300000000"
-panic_screen = false
+panic_screen = true
 kernel_args = [
   "-v",
   "serial=3",
