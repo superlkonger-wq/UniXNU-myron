@@ -4,3 +4,4 @@
 platform-power.patch
 myron-platform-hooks.patch
 myron-kernel-stack-shift.patch
+myron-verbose-text-console.patch

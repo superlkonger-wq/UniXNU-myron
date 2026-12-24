@@ -101,8 +101,20 @@ ramdisk_compression = "uefi-chunks"
 "artwork-display-gamut" = "sRGB"
 "product-soc-name" = "Qualcomm Snapdragon 8 Elite Gen 5"
 
+[adt.product.u32]
+"thin-bezel" = 1
+
 [adt.defaults.u32]
 sleep-disabled = 1
+# No Apple PMGR or SEP: report a virtual platform, so AMFI does not wait for an ApplePMGRNub.
+vmm-present = 1
+# Keep desiredvnodes above CONFIG_VNODES=1024 (xsmall) clipping.
+"kern.maxvnodes" = 32768
+
+[adt.chosen.u32]
+# SM8850 has no Apple CTRR hardware: tell XNU ml_unsafe_kernel_text_init() kernel text stays writable
+# (fixes osfmk/arm64/machine_routines.c:3379 Assertion failed: _unsafe_kernel_text_initialized).
+kernel-ctrr-to-be-enabled = 0
 
 [payload]
 volume = "MYRONESP"
@@ -124,6 +136,8 @@ kernel_args = [
   "boot-progress-scale=2",
   "use_contiguous_hint=0",
   "-no_slto_panic",
+  "interrupt-masked-debug-mode=0",
+  "sched_preemption_disable_debug_mode=0",
   "armcpu-spi-ipi=1",
   "aks=1",
 ]
